@@ -5,7 +5,6 @@ import { dirname, join } from 'node:path';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LOGIN = 'JoshD94';
 const TZ = 'America/New_York';
-const NOTE = 'the whole wallet lives at joshuadirga.com';
 
 const b64 = (p) => readFileSync(join(ROOT, p)).toString('base64');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -13,8 +12,8 @@ const fmt = (n) => n.toLocaleString('en-US');
 const dayKey = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
 
 const THEMES = {
-  light: { bg: '#ffffff', line: '#ebebe8', ink: '#111111', muted: '#6b6b70', faint: '#9a9aa0', cell: '#f0f0ee', accent: '#3346e8', ramp: ['#c9cff9', '#8d99f1', '#5a6aec', '#3346e8'], hand: '#111111' },
-  dark: { bg: '#141416', line: '#2a2a2e', ink: '#ededee', muted: '#9a9aa0', faint: '#6b6b70', cell: '#222226', accent: '#7f8cf7', ramp: ['#2c3366', '#3d4aa8', '#5b6be0', '#8d99f7'], hand: '#ededee' },
+  light: { bg: '#ffffff', line: '#ebebe8', ink: '#111111', muted: '#6b6b70', faint: '#9a9aa0', cell: '#f0f0ee', accent: '#3346e8', ramp: ['#c9cff9', '#8d99f1', '#5a6aec', '#3346e8'] },
+  dark: { bg: '#141416', line: '#2a2a2e', ink: '#ededee', muted: '#9a9aa0', faint: '#6b6b70', cell: '#222226', accent: '#7f8cf7', ramp: ['#2c3366', '#3d4aa8', '#5b6be0', '#8d99f7'] },
 };
 
 const CARDS = ['alora', 'doublechin', 'meramu', 'appdev'];
@@ -112,14 +111,12 @@ function render(theme, s, assets) {
 @font-face{font-family:G;font-weight:600;src:url(data:font/woff2;base64,${assets.fonts.geist}) format('woff2')}
 @font-face{font-family:GM;font-weight:400;src:url(data:font/woff2;base64,${assets.fonts.mono4}) format('woff2')}
 @font-face{font-family:GM;font-weight:500;src:url(data:font/woff2;base64,${assets.fonts.mono5}) format('woff2')}
-@font-face{font-family:CV;font-weight:600;src:url(data:font/woff2;base64,${assets.fonts.caveat}) format('woff2')}
 .lab{font:500 11.5px GM,ui-monospace,Menlo,monospace;letter-spacing:.12em;fill:${t.faint}}
 .val{font:400 15px GM,ui-monospace,Menlo,monospace;fill:${t.ink}}
 .head{font:500 11.5px GM,ui-monospace,Menlo,monospace;letter-spacing:.16em;fill:${t.muted}}
 .name{font:600 30px G,-apple-system,'Helvetica Neue',Arial,sans-serif;letter-spacing:-.02em;fill:${t.ink}}
 .mood{font:400 14px GM,ui-monospace,Menlo,monospace;fill:${t.muted}}
 .tag{font:400 14px GM,ui-monospace,Menlo,monospace;fill:${t.muted}}
-.hand{font:600 22px CV,'Bradley Hand','Segoe Print',cursive;fill:${t.hand}}
 .deb{font:600 22px G,-apple-system,Arial,sans-serif;letter-spacing:-.01em}
 .card{transform-box:fill-box;transform-origin:50% 50%;filter:url(#lift)}
 ${cardsSvg.map((c) => c.kf).join('\n')}
@@ -149,6 +146,7 @@ ${cardsSvg.map((c) => c.clip).join('')}
 <g clip-path="url(#above)">${cardsSvg.map((c) => c.svg).join('\n')}</g>
 <text x="${LX + LW - 18}" y="${LY + LH - 18}" text-anchor="end" class="deb" fill="#0c0c0c" stroke="rgba(255,255,255,0.14)" stroke-width="0.7" paint-order="stroke">Joshua</text>
 <rect x="${LX}" y="${LY}" width="${LW}" height="${LH}" rx="14" fill="none" stroke="rgba(255,255,255,0.08)"/>
+<g transform="translate(0 24)">
 <text x="${PX}" y="66" class="name">Joshua Dirga</text>
 <text x="${PX}" y="92" class="tag">co-founder &amp; CTO at Alora · CS at Cornell</text>
 <text x="${PX}" y="126" class="head">STATEMENT · ${LOGIN.toUpperCase()}</text>
@@ -158,9 +156,7 @@ ${rowsSvg}
 <text x="${PX}" y="${barY}" class="lab">LAST 14 DAYS</text>
 ${bars}
 <text x="${PX}" y="${barY + 32}" class="mood">${esc(mood(s.week, s.year))}</text>
-<text x="${PX + 4}" y="${H - 44}" class="hand">${esc(NOTE)}</text>
-<path d="M${PX - 6} ${H - 52} C ${PX - 26} ${H - 54}, ${PX - 40} ${H - 70}, ${PX - 44} ${H - 92}" fill="none" stroke="${t.hand}" stroke-width="1.6" stroke-linecap="round"/>
-<path d="M${PX - 51} ${H - 84} L ${PX - 44} ${H - 93} L ${PX - 37} ${H - 85}" fill="none" stroke="${t.hand}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
 </svg>
 `;
 }
@@ -172,7 +168,7 @@ function pct(sec, cycle) {
 const assets = {
   cards: Object.fromEntries(CARDS.map((c) => [c, b64(`assets/card-${c}.webp`)])),
   leather: b64('assets/leather.webp'),
-  fonts: { geist: b64('fonts/geist-600.woff2'), mono4: b64('fonts/geist-mono-400.woff2'), mono5: b64('fonts/geist-mono-500.woff2'), caveat: b64('fonts/caveat-600.woff2') },
+  fonts: { geist: b64('fonts/geist-600.woff2'), mono4: b64('fonts/geist-mono-400.woff2'), mono5: b64('fonts/geist-mono-500.woff2') },
 };
 
 const stats = await fetchStats();
