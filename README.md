@@ -1,26 +1,16 @@
-<div align="center">
+<a href="https://joshuadirga.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./wallet-dark.svg">
+    <img alt="Joshua Dirga: a black leather card holder whose cards (Alora, doublechin, meramu, Cornell AppDev) lift out one at a time, beside a live statement of my GitHub contributions" src="./wallet-light.svg" width="100%">
+  </picture>
+</a>
 
-# Hi, I'm Joshua ✌
+**now:** co-founder & CTO at [Alora](https://alorawork.com), studying CS at Cornell
 
-Co-founder & CTO at [Alora](https://alorawork.com) · CS @ Cornell · building [doublechin](https://doublechinapp.com) and [meramu](https://meramu.app)
+**shipped solo:** [doublechin](https://doublechinapp.com) and [meramu](https://meramu.app), both on the [App Store](https://apps.apple.com/us/developer/joshua-dirga/id6777339233)
 
-[joshuadirga.com](https://joshuadirga.com) · [LinkedIn](https://linkedin.com/in/joshua-dirga) · [Resume](https://drive.google.com/file/d/1orQYvoJ-0I9b4pUyhLwiDA-VH-2R_TtH/view?usp=sharing) · jd2262@cornell.edu / joshdirga@gmail.com
+**open source lately:** [iphone-cua](https://github.com/JoshD94/iphone-cua) (agents on your real iPhone), [background-cua](https://github.com/JoshD94/background-cua) (agents on your Mac without stealing focus), [tuck](https://github.com/JoshD94/tuck) (a menu bar icon hider in one Swift file)
 
-</div>
+**say hi:** [joshuadirga.com](https://joshuadirga.com) · [x](https://x.com/joshua_dirga) · [linkedin](https://www.linkedin.com/in/joshua-dirga/) · [resume](https://joshuadirga.com/resume.pdf)
 
-## Open source
-
-| Project | What it does |
-|---|---|
-| [iphone-cua](https://github.com/JoshD94/iphone-cua) | Let an AI agent use your real iPhone through MCP, with consent on the phone first |
-| [background-cua](https://github.com/JoshD94/background-cua) | Background computer use for macOS: agents drive apps and browser tabs without stealing your screen |
-| [tuck](https://github.com/JoshD94/tuck) | A tiny, free menu bar icon hider for macOS |
-| [codeswitch-bench](https://github.com/JoshD94/codeswitch-bench) | Code-switching speech-to-text eval on real speech ([live](https://codeswitch-bench.vercel.app)) |
-| [cleartext](https://github.com/JoshD94/cleartext) | Ensemble of ML models that dejargonize and simplify text |
-| [BRB Counter](https://github.com/JoshD94/BRB-Counter-web) | Track your Cornell Big Red Bucks spending ([brbcounter.com](https://www.brbcounter.com)) |
-
-## Tools I use
-
-<img src="https://skillicons.dev/icons?i=ts,py,swift,kotlin,rust,react,nextjs,nodejs,cloudflare,aws,postgres,docker" />
-
-🍹 Fun fact: my favorite fruit juice is soursop juice
+<sub>fun fact: my favorite fruit juice is soursop.</sub>
