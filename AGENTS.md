@@ -6,6 +6,6 @@ Joshua's GitHub profile README. The header is `wallet-light.svg` / `wallet-dark.
 - The SVGs inline everything (fonts, card faces, leather) because GitHub renders them as `<img>` with no outside fetches.
 - `assets/card-*.webp` are the card faces painted by joshuadirga.com's wallet, captured from its canvases. Recapture
   them if the site's cards change.
-- `fonts/` are subsets of Geist, Geist Mono (ASCII) and Caveat (only the note's letters; change `NOTE` and resubset).
+- `fonts/` are subsets of Geist, Geist Mono, ASCII only.
 - `.github/workflows/refresh.yml` rebuilds every 6 hours and commits the SVGs when the stats change.
 - No code comments. GitHub through `~/.local/bin/personal`.
