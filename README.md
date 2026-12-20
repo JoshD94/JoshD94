@@ -1,11 +1,4 @@
-<a href="https://joshuadirga.com"><img alt="A looping pixel-art runner: Joshua, in glasses and a batik shirt, runs through Ithaca at dusk with the meramu penguin, slashes a doublechin blob into a heart, passes a Cornell AppDev flag, slashes a spreadsheet monster into the Alora mark and grabs a meramu card" src="./game.svg" width="100%"></a>
-
-<a href="https://joshuadirga.com">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./wallet-dark.svg">
-    <img alt="Joshua Dirga: a black leather card holder whose cards (Alora, doublechin, meramu, Cornell AppDev) lift out one at a time, beside a live statement of my GitHub contributions" src="./wallet-light.svg" width="100%">
-  </picture>
-</a>
+<a href="https://joshuadirga.com"><img alt="A looping pixel-art boss fight: Joshua, in glasses and a batik shirt, runs through Ithaca at dusk with the meramu penguin, cuts down doublechin blobs and a spreadsheet monster with sword forms from his game Undertow, then fights the Alora boss with ten named techniques and finishes it with IAI-NUKI" src="./game.svg" width="100%"></a>
 
 **now:** co-founder & CTO at [Alora](https://alorawork.com), studying CS at Cornell
 
