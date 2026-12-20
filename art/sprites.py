@@ -74,28 +74,86 @@ def medal(f):
     return px.finish(p, OUTLINE, keep_colors=[OUTLINE, "#fff6e8", "#fff0a8"])
 
 
-def flask(f):
-    W, H = 26, 32
+
+def penguin():
+    W, H = 32, 38
     cv = px.Canvas(W, H, 4)
     sc = px.Scene(cv, light=LIGHT, ambient=0.35)
-    sc.material("glass", ["#4a5a8a", "#8ea4d8", "#cfe0ff", "#ffffff"])
-    sc.material("brew", ["#2f7a6a", "#3fbf9a", "#7ff0c4", "#d8fff0"])
-    sc.material("cork", ["#5a3a1c", "#9a6634", "#c99456"])
-    bulb = cv.circle(13, 21, 9.5) | cv.rect(10, 6, 16, 14)
-    sc.add(bulb, "glass", height=px.dome(bulb, "soft", 0.8), gloss=0.5, bias=-0.15)
-    wave = 0.9 * math.sin(f * math.pi)
-    brew = cv.circle(13, 21, 8.2) & (cv.Y > 18 + wave * np.sin(cv.X * 0.6))
-    sc.add(brew, "brew", height=px.dome(brew, "soft", 0.8), gloss=0.3)
-    cork = cv.rrect(9.5, 2.5, 16.5, 7, 1.2)
-    sc.add(cork, "cork", height=px.dome(cork, "flat", 0.6))
+    sc.material("navy", ["#141a36", "#202c58", "#2e3f7e", "#4660a8"])
+    sc.material("belly", ["#d9cfae", "#f6eecf", "#fffaf0"])
+    sc.material("orange", ["#c8642a", "#f29a4a", "#ffc07a"])
+    for fx in (11, 21):
+        sc.add(cv.ellipse(fx, 35.5, 3.4, 1.7), "orange", tone=1)
+    body, bh = px.blob(cv, [(16, 23, 11, 12.5), (16, 12.5, 8.6, 8)])
+    sc.add(body, "navy", height=bh)
+    sc.add(cv.ellipse(5.2, 22, 2.6, 7, rot=0.45), "navy", tone=1)
+    sc.add(cv.ellipse(26.8, 22, 2.6, 7, rot=-0.45), "navy", tone=0)
+    bl, blh = px.blob(cv, [(16.5, 25.5, 7.4, 8.8)])
+    sc.add(bl, "belly", height=blh)
+    sc.add(cv.poly([(13.4, 15.4), (19.2, 15.4), (16.3, 19.4)]), "orange", tone=1)
     p = sc.render()
-    p.put(8, 16, "#ffffff")
-    p.put(8, 17, "#ffffff")
-    p.put(9, 15, "#ffffff")
-    bub = [(11, 24), (15, 22), (13, 26)] if f == 0 else [(12, 22), (16, 25), (11, 26)]
-    for bx, by in bub:
-        p.put(bx, by, "#d8fff0")
-    return px.finish(p, OUTLINE, keep_colors=[OUTLINE, "#ffffff", "#d8fff0"])
+    for ex in (10, 18):
+        for dx in range(5):
+            for dy in range(5):
+                if (dx, dy) not in ((0, 0), (4, 0), (0, 4), (4, 4)):
+                    p.put(ex + dx, 9 + dy, "#ffffff")
+        for dx, dy in ((1, 1), (2, 1), (1, 2), (2, 2)):
+            p.put(ex + dx, 9 + dy, "#141a36")
+    for bx in (8, 23):
+        p.put(bx, 16, "#ff7fa6")
+    return px.finish(p, OUTLINE, keep_colors=[OUTLINE, "#ffffff", "#141a36", "#ff7fa6"])
+
+
+def paper(f):
+    W, H = 30, 30
+    p = px.Pix(W, H)
+    pg, pd, ink = "#f4efe2", "#cfc6b0", "#3a3650"
+    tilt = [0, 1][f]
+    for y in range(4, 27):
+        for x in range(5, 25):
+            p.put(x, y, pg if x < 22 else pd)
+    for x in range(5, 25):
+        p.put(x, 4, "#ffffff")
+    for y, w in ((7, 12), (9, 15), (11, 10)):
+        for x in range(8, 8 + w):
+            p.put(x, y, "#8a85a0")
+    pts = [(8, 23), (11, 21), (14, 22), (17, 17), (20, 15)]
+    for i in range(len(pts) - 1):
+        p.line([pts[i], pts[i + 1]], "#2f9a6a")
+    for x in range(8, 22):
+        p.put(x, 24, ink)
+    for y in range(14, 25):
+        p.put(8, y, ink)
+    for (x, y) in ((22, 3 + tilt), (23, 2 + tilt), (24, 2 + tilt), (23, 3 + tilt), (24, 3 + tilt), (25, 3 + tilt), (24, 4 + tilt), (25, 1 + tilt)):
+        p.put(x, y, "#5fd08a")
+    p.put(22, 4 + tilt, "#2f9a6a")
+    p.put(23, 4 + tilt, "#2f9a6a")
+    return px.finish(p, OUTLINE, keep_colors=[OUTLINE, "#5fd08a", "#2f9a6a", ink, "#8a85a0"])
+
+
+def trophy(f):
+    W, H = 28, 30
+    cv = px.Canvas(W, H, 4)
+    sc = px.Scene(cv, light=LIGHT, ambient=0.3)
+    sc.material("gold", ["#7a4a12", "#c08a2a", "#f0c050", "#fff0a8"])
+    sc.material("base", ["#3a2a40", "#5a4466", "#7a628a"])
+    cup = cv.poly([(6, 4), (22, 4), (20, 13), (16, 17), (12, 17), (8, 13)]) | cv.ellipse(14, 12, 6.5, 5.5)
+    sc.add(cup, "gold", height=px.dome(cup, "round", 1.0), gloss=0.7)
+    for hx in (4.5, 23.5):
+        ring = cv.ellipse(hx, 8.5, 3, 3.5) & ~cv.ellipse(hx, 8.5, 1.4, 2)
+        sc.add(ring, "gold", tone=2)
+    stem = cv.rect(12.5, 16, 15.5, 22)
+    sc.add(stem, "gold", tone=1)
+    sc.add(cv.rrect(8, 21.5, 20, 28, 1.5), "base", height=px.dome(cv.rrect(8, 21.5, 20, 28, 1.5), "flat", 0.5))
+    p = sc.render()
+    p.put(10, 6, "#ffffff")
+    p.put(10, 7, "#ffffff")
+    p.put(11, 6, "#ffffff")
+    if f:
+        p.put(19, 6, "#ffffff")
+    for x in range(12, 17):
+        p.put(x, 24, "#f0c050")
+    return px.finish(p, OUTLINE, keep_colors=[OUTLINE, "#ffffff", "#f0c050"])
 
 
 def heart(full):
@@ -191,6 +249,102 @@ def paint(a, mask, col):
     a[mask] = hexa(col)
 
 
+def mcgraw(a, T, base):
+    O, Ld, Lm, Ll = hexa("#151223"), hexa("#5f4e66"), hexa("#8c7684"), hexa("#b49a8c")
+    SL, SM, SD = hexa("#8c97b4"), hexa("#5f6a8a"), hexa("#3e4560")
+    cream, rim, glow, hole = hexa("#fff1c8"), hexa("#3a2a3a"), hexa("#ffd27a"), hexa("#1e1428")
+
+    def stone(x0, x1, y0, y1, course=True):
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                u = (x - x0) / max(1, x1 - x0 - 1)
+                c = Ll if u < 0.34 else Lm if u < 0.72 else Ld
+                if course and (y - y0) % 6 == 5 and 0 < x - x0 < x1 - x0 - 1:
+                    c = Lm if c is Ll else Ld if c is Lm else hexa("#4a3c54")
+                a[y, x] = c
+        a[y0:y1, x0] = O
+        a[y0:y1, x1 - 1] = O
+
+    def band(x0, x1, y):
+        a[y, x0:x1] = O
+        a[y + 1, x0 + 1:x1 - 1] = Ll
+        a[y + 1, x1 - 4:x1 - 1] = Ld
+        a[y + 2, x0:x1] = O
+
+    def clock(cx, cy):
+        for y in range(cy - 5, cy + 6):
+            for x in range(cx - 5, cx + 6):
+                d = math.hypot(x - cx, y - cy)
+                if d <= 4.6:
+                    a[y, x] = cream if d < 3.7 else rim
+        a[cy - 3:cy + 1, cx] = rim
+        a[cy, cx:cx + 3] = rim
+
+    TX = T + 4
+    x0, x1 = TX - 8, TX + 8
+    stone(x0 - 1, x1 + 1, base - 5, base)
+    stone(x0, x1, 62, base - 5)
+    clock(TX, 56)
+    stone(x0, x1, 50, 52, False)
+    a[50:62, x0] = O
+    a[50:62, x1 - 1] = O
+    for y in range(50, 62):
+        for x in range(x0 + 1, x1 - 1):
+            if not (a[y, x] == cream).all() and not (a[y, x] == rim).all():
+                u = (x - x0) / 15
+                a[y, x] = Ll if u < 0.34 else Lm if u < 0.72 else Ld
+    clock(TX, 56)
+    band(x0 - 1, x1 + 1, 47)
+    stone(x0, x1, 32, 47, False)
+    for i, lx in enumerate((x0 + 3, x0 + 7, x0 + 11)):
+        a[36:46, lx:lx + 2] = hole
+        a[35, lx:lx + 2] = hole
+        a[34, lx] = hole
+        a[44:46, lx:lx + 2] = glow if i != 2 else hexa("#c08a3a")
+        a[40, lx:lx + 2] = O
+    band(x0 - 1, x1 + 1, 29)
+    for px_ in (x0 - 1, x1 - 1):
+        a[24:29, px_:px_ + 2] = Lm
+        a[23, px_] = O
+        a[24:29, px_ - 0] = Ll if px_ < TX else Ld
+    for y in range(6, 29):
+        h = (y - 6) / 23
+        half = 1 + h * 7.5
+        for x in range(int(round(TX - half)), int(round(TX + half))):
+            u = (x - (TX - half)) / (2 * half)
+            a[y, x] = SL if u < 0.38 else SM if u < 0.75 else SD
+            if (y % 4 == 0) and 0.1 < u < 0.9:
+                a[y, x] = SM if u < 0.38 else SD
+        a[y, int(round(TX - half)) - 1] = O
+        a[y, int(round(TX + half))] = O
+    a[2:6, TX] = O
+    a[3, TX - 1:TX + 1] = O
+    a[4, TX] = glow
+    ux0, ux1, uy = T - 54, T - 4, 80
+    for y in range(uy, base):
+        for x in range(ux0, ux1):
+            u = (x - ux0) / (ux1 - ux0)
+            a[y, x] = Lm if (y - uy) % 6 != 5 else Ld
+    a[uy:base, ux0] = O
+    for i in range(14):
+        k = i * 1.0
+        a[uy - i - 1, int(ux0 + 2 + k * 0.4):int(ux1 - 2 - k * 0.4)] = SM if i % 3 else SD
+    a[uy - 15, ux0 + 8:ux1 - 8] = O
+    for gx in (ux0 + 6, ux0 + 30):
+        for y in range(uy - 22, uy - 4):
+            w = int((y - (uy - 22)) * 0.5) + 1
+            a[y, gx - w:gx + w + 1] = Ll if y < uy - 10 else Lm
+        a[uy - 23, gx] = O
+    for cxm in (ux0 + 16, ux0 + 42):
+        a[uy - 20:uy - 12, cxm:cxm + 3] = Ld
+        a[uy - 21, cxm:cxm + 3] = O
+    for i in range(6):
+        wx = ux0 + 4 + i * 8
+        a[uy + 6:uy + 13, wx:wx + 3] = glow if i % 3 else hexa("#f0a070")
+        a[uy + 5, wx + 1] = glow
+        a[uy + 15:uy + 21, wx:wx + 3] = hexa("#ffe3a0") if i % 2 else hole
+
+
 def far(W=900, H=144):
     a = np.zeros((H, W, 4), np.uint8)
     X, Y = np.meshgrid(np.arange(W), np.arange(H))
@@ -227,39 +381,7 @@ def far(W=900, H=144):
                     box(x, x + 1, y, y + 2, win if rng.random() < 0.7 else warm)
 
     T = 520
-    box(T - 46, T - 8, 78, base)
-    roof(T - 48, T - 6, 78, 8)
-    for i in range(5):
-        box(T - 42 + i * 7, T - 40 + i * 7, 82, 88, win)
-        box(T - 42 + i * 7, T - 40 + i * 7, 92, 98, warm)
-        a[81, T - 42 + i * 7: T - 40 + i * 7] = hexa(win)
-    box(T - 4, T + 12, 30, base)
-    box(T - 4, T - 2, 30, base, lit)
-    box(T - 6, T + 14, 52, 54, lit)
-    box(T - 6, T + 14, 30, 32, lit)
-    for i in range(3):
-        box(T - 1 + i * 4, T + 1 + i * 4, 58, 64, warm)
-        box(T - 1 + i * 4, T + 1 + i * 4, 70, 76, win)
-    box(T - 2, T + 10, 20, 30)
-    box(T - 2, T + 0, 20, 30, lit)
-    for i in range(3):
-        box(T + 1 + i * 3, T + 2 + i * 3, 22, 28, "#120c22")
-    roof(T - 3, T + 11, 20, 10)
-    box(T + 3, T + 5, 4, 11)
-    a[3, T + 4] = hexa(win)
-    cx, cy = T + 4, 40
-    for y in range(cy - 5, cy + 6):
-        for x in range(cx - 5, cx + 6):
-            d = math.hypot(x - cx, y - cy)
-            if d <= 5.2:
-                a[y, x] = hexa("#fff1c8" if d < 4.3 else "#c08a3a")
-    for (x, y) in ((cx, cy - 1), (cx, cy - 2), (cx, cy - 3), (cx + 1, cy), (cx + 2, cy)):
-        a[y, x] = hexa("#3a2a3a")
-    for y in range(cy - 10, cy + 11):
-        for x in range(cx - 10, cx + 11):
-            d = math.hypot(x - cx, y - cy)
-            if 5.6 < d < 10 and a[y, x, 3] and (x + y) % 2 == 0 and tuple(a[y, x, :3]) == tuple(px.hex2rgb(sil)):
-                a[y, x] = hexa(lit)
+    mcgraw(a, T, base)
     box(T + 16, T + 60, 86, base)
     roof(T + 15, T + 61, 86, 6)
     windows(T + 18, T + 58, 89, 102, 5, 6, 3)
@@ -364,14 +486,16 @@ def build():
     os.makedirs(MOB, exist_ok=True)
     blob("w").save(os.path.join(MOB, "dcw.png"))
     blob("p").save(os.path.join(MOB, "dcp.png"))
+    penguin().save(os.path.join(MOB, "pg.png"))
     for f in os.listdir(MOB):
-        if f not in ("dcw.png", "dcp.png"):
+        if f not in ("dcw.png", "dcp.png", "pg.png"):
             os.remove(os.path.join(MOB, f))
     S = {}
     for f in range(4):
         S[f"medal{f}"] = medal(f)
     for f in range(2):
-        S[f"flask{f}"] = flask(f)
+        S[f"paper{f}"] = paper(f)
+        S[f"trophy{f}"] = trophy(f)
     S["heart"] = heart(True)
     S["heart0"] = heart(False)
     for f in range(3):
@@ -382,7 +506,7 @@ def build():
 
 if __name__ == "__main__":
     S, L = build()
-    px.sheet([(k, v) for k, v in S.items()] + [("dcw", px.Pix.from_png(os.path.join(MOB, "dcw.png"))), ("dcp", px.Pix.from_png(os.path.join(MOB, "dcp.png")))], os.path.join(OUT, "sprites.png"), scale=6, cols=7)
+    px.sheet([(k, v) for k, v in S.items()] + [("dcw", px.Pix.from_png(os.path.join(MOB, "dcw.png"))), ("dcp", px.Pix.from_png(os.path.join(MOB, "dcp.png"))), ("pg", px.Pix.from_png(os.path.join(MOB, "pg.png")))], os.path.join(OUT, "sprites.png"), scale=6, cols=7)
     from PIL import Image
     sk = Image.fromarray(L["sky"], "RGBA")
     for k, x in (("far", 0), ("mid", 0)):
