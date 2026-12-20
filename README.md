@@ -1,3 +1,5 @@
+<a href="https://joshuadirga.com"><img alt="A looping pixel-art runner: Joshua, in glasses and a batik shirt, runs through Ithaca at dusk with the meramu penguin, slashes a doublechin blob into a heart, passes a Cornell AppDev flag, slashes a spreadsheet monster into the Alora mark and grabs a meramu card" src="./game.svg" width="100%"></a>
+
 <a href="https://joshuadirga.com">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./wallet-dark.svg">
