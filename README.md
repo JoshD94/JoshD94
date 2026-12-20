@@ -1,4 +1,4 @@
-<a href="https://joshuadirga.com"><img alt="A looping pixel-art boss fight: Joshua, in glasses and a batik shirt, runs through Ithaca at dusk with the meramu penguin, cuts down doublechin blobs and a spreadsheet monster with sword forms from his game Undertow, then fights the Alora boss with ten named techniques and finishes it with IAI-NUKI" src="./game.svg" width="100%"></a>
+<a href="https://joshuadirga.com"><img alt="A looping pixel-art boss fight: Joshua's mech from his game Undertow runs through Ithaca at dusk under McGraw Tower, cuts down doublechin blobs, grabs a Cornell medal and a meramu potion, then duels ALORA, an obsidian rival mech, with Undertow sword forms and finishes it with IAI-NUKI" src="./game.svg" width="100%"></a>
 
 **now:** co-founder & CTO at [Alora](https://alorawork.com), studying CS at Cornell
 

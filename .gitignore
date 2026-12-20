@@ -1,3 +1,5 @@
 art/out/
 __pycache__/
 art/mech/raw/
+art/mech/sprites/
+art/mech/choreo.json
