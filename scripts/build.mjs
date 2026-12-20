@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { renderGame } from './game.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LOGIN = 'JoshD94';
@@ -175,4 +176,5 @@ const assets = {
 
 const stats = await fetchStats();
 for (const theme of Object.keys(THEMES)) writeFileSync(join(ROOT, `wallet-${theme}.svg`), render(theme, stats, assets));
+writeFileSync(join(ROOT, 'game.svg'), renderGame(stats, ROOT));
 console.log(JSON.stringify({ ...stats, last14: stats.last14.join(',') }));
