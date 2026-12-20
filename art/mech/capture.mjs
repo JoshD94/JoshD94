@@ -1,0 +1,32 @@
+import { createRequire } from 'module';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const GAME = process.env.UNDERTOW || path.join(process.env.HOME, 'Documents/projects/run-and-gun');
+const { chromium } = createRequire(path.join(GAME, 'package.json'))('playwright');
+const OUT = path.join(HERE, 'raw');
+const T = 20, FPS = 24;
+const script = JSON.parse(fs.readFileSync(path.join(HERE, 'choreo.json'), 'utf8'));
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+const errs = [];
+page.on('pageerror', (e) => errs.push(e.message));
+await page.goto('file://' + GAME + '/index.html?god');
+await page.waitForFunction(() => window.__game && window.__game.g && window.__game.state === 'title', null, { timeout: 30000 });
+await page.waitForTimeout(400);
+await page.addScriptTag({ path: path.join(GAME, 'tests/edge-page.js') });
+await page.addScriptTag({ path: path.join(HERE, 'page.js') });
+const frames = await page.evaluate(([s, T, fps]) => window.__banner(s, T, fps), [script, T, FPS]);
+const meta = frames.map((f, i) => {
+  fs.writeFileSync(path.join(OUT, `f${String(i).padStart(4, '0')}.png`), Buffer.from(f.png.split(',')[1], 'base64'));
+  const { png, ...m } = f;
+  return m;
+});
+fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify(meta));
+console.log('frames', frames.length, 'page errors', errs.length, errs.slice(0, 3).join(' | '));
+await browser.close();
+if (errs.length) process.exitCode = 1;
