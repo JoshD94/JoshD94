@@ -1,4 +1,3 @@
-import json
 import math
 import os
 import sys
@@ -8,7 +7,6 @@ import numpy as np
 import px
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "out")
 OUTLINE = "#151223"
 
@@ -19,7 +17,6 @@ PANTS = ["#353a55", "#4a5070", "#626a8c"]
 SHOE = ["#2a2a40", "#44445e", "#5e5f78"]
 STEEL = ["#6b7384", "#a3abb9", "#d9dee6", "#e8f4ff"]
 GOLD = ["#8a5a1c", "#d9a441"]
-SMEAR = ["#9fd8ff", "#ffffff"]
 RIM = "#f0a070"
 LENS = "#9fd0e8"
 CREAM = "#f3dfae"
@@ -28,136 +25,6 @@ GLINT = "#e9eef5"
 
 def pmask(cv, m):
     return px._px_mask(m, cv.h, cv.w)
-
-
-def limb(hx, hy, ang, length, bend=0.4):
-    a = math.radians(ang)
-    kx, ky = hx + math.sin(a) * length * 0.5, hy + math.cos(a) * length * 0.5
-    b = a * bend
-    fx, fy = kx + math.sin(b) * length * 0.5, ky + math.cos(b) * length * 0.5
-    return [(hx, hy), (kx, ky), (fx, fy)]
-
-
-def hero(pose, W=48, H=34, ox=8):
-    cv = px.Canvas(W, H, 4)
-    sc = px.Scene(cv, light=px.light_vec(-0.6, -0.7, 0.8), ambient=0.3)
-    for k, v in dict(skin=SKIN, hair=HAIR, batik=BATIK, pants=PANTS, shoe=SHOE, steel=STEEL, gold=GOLD, smear=SMEAR).items():
-        sc.material(k, v)
-    bob = pose.get("bob", 0)
-    lean = pose.get("lean", 1.5)
-    hipx, hipy = ox + 14, 22 + bob
-    shx, shy = ox + 14 + lean, 14.5 + bob
-    hx, hy = ox + 15.5 + lean, 8 + bob
-
-    for side, ang in zip((-1, 1), pose["legs"]):
-        pts = limb(hipx + side * 1.2, hipy, ang, 11, bend=-0.3)
-        sc.add(cv.stroke(pts, 3.2), "pants", tone=0 if side < 0 else 1)
-        fx, fy = pts[-1]
-        fy = min(fy, H - 2.2)
-        sm = cv.ellipse(fx + 1.4, fy + 0.4, 2.6, 1.5)
-        sc.add(sm, "shoe", tone=0 if side < 0 else 1)
-
-    ba = math.radians(pose["back_arm"])
-    bpts = [(shx - 1.5, shy + 1), (shx - 1.5 + math.sin(ba) * 6, shy + 1 + math.cos(ba) * 6)]
-    sc.add(cv.stroke(bpts, 2.6), "batik", tone=0)
-
-    torso, th = px.blob(cv, [(ox + 14 + lean * 0.5, 18 + bob, 5.2, 5.6)])
-    torso = torso & ~cv.below(hipy + 1.5)
-    sc.add(torso, "batik", height=th, contrast=0.8)
-    hips = cv.rrect(ox + 9.2, hipy - 1.5, ox + 18.8, hipy + 2, 1.5)
-    sc.add(hips, "pants", tone=1)
-
-    head, hh = px.blob(cv, [(hx, hy, 5.0, 5.2)])
-    sc.add(head, "skin", height=hh)
-    ear = cv.ellipse(hx - 1.5, hy + 0.8, 1.2, 1.6)
-    sc.add(ear, "skin", tone=1)
-    hair, hrh = px.blob(cv, [(hx - 0.6, hy - 3.7, 5.4, 2.7), (hx - 3.6, hy - 1.2, 2.2, 3.0), (hx + 2.2, hy - 4.2, 3.4, 1.9)])
-    fringe = cv.poly([(hx - 0.5, hy - 6.2), (hx + 4.4, hy - 6.4), (hx + 6.4, hy - 4.2), (hx + 5.6, hy - 2.6), (hx + 3.6, hy - 4.0), (hx + 1.6, hy - 3.4), (hx - 0.5, hy - 3.4)])
-    sc.add(hair | fringe, "hair", height=hrh)
-
-    sw = pose["sword"]
-    fa = math.radians(pose["arm"])
-    hand = (shx + 1 + math.sin(fa) * 6.2, shy + 1 + math.cos(fa) * 6.2)
-    smears = None
-    if pose.get("smear"):
-        cx, cy, R, a0, a1, wd = pose["smear"]
-        ang = np.arctan2(cv.Y - cy, cv.X - cx)
-        rr = np.hypot(cv.X - cx, cv.Y - cy)
-        lo, hi = math.radians(a0), math.radians(a1)
-        t = np.clip((ang - lo) / (hi - lo), 0, 1)
-        band = (ang >= lo) & (ang <= hi) & (rr <= R) & (rr >= R - wd * (0.35 + 0.65 * t))
-        lead = band & (t > 0.72)
-        smears = (pmask(cv, band), pmask(cv, lead))
-    s = math.radians(sw)
-    tip = (hand[0] + math.sin(s) * 14, hand[1] - math.cos(s) * 14)
-    base = (hand[0] + math.sin(s) * 2, hand[1] - math.cos(s) * 2)
-    blade = cv.stroke([base, tip], 2.2)
-    sc.add(blade, "steel", tone=2)
-    edge = cv.stroke([base, tip], 0.9)
-    sc.add(edge, "steel", tone=3)
-    gx, gy = math.cos(s) * 2.4, math.sin(s) * 2.4
-    guard = cv.stroke([(base[0] - gx, base[1] - gy), (base[0] + gx, base[1] + gy)], 1.7)
-    sc.add(guard, "gold", tone=1)
-    sc.add(cv.stroke([(shx + 1, shy + 1), hand], 2.6), "batik", tone=2)
-    sc.add(cv.circle(hand[0], hand[1], 1.3), "skin", tone=2)
-
-    p = sc.render()
-    ex, ey = int(round(hx + 1)), int(round(hy - 0.4))
-    ex += 1
-    for x in range(ex - 1, ex + 3):
-        p.put(x, ey - 1, OUTLINE)
-        p.put(x, ey + 2, OUTLINE)
-    for y in (ey, ey + 1):
-        p.put(ex - 1, y, OUTLINE)
-        p.put(ex + 2, y, OUTLINE)
-        for x in range(ex, ex + 2):
-            p.put(x, y, LENS)
-    p.put(ex, ey, GLINT)
-    p.put(ex + 3, ey + 1, SKIN[2])
-    for x in range(int(round(hx - 1.5)), ex - 1):
-        p.put(x, ey, OUTLINE)
-    p.put(ex + 1, ey + 4, SKIN[0])
-    p.put(ex + 2, ey + 4, SKIN[0])
-    tx, ty = int(round(ox + 13 + lean * 0.5)), int(round(17 + bob))
-    for dx, dy in [(0, 0), (3, 2), (-2, 3), (1, 5)]:
-        if p.get(tx + dx, ty + dy) is not None:
-            p.put(tx + dx, ty + dy, CREAM)
-    p = px.finish(p, OUTLINE, keep_colors=[OUTLINE, GLINT, CREAM, SKIN[0], LENS] + SMEAR)
-    for _ in range(2):
-        for y in range(1, p.h - 1):
-            for x in range(1, p.w - 1):
-                if p.get(x, y) is None:
-                    nb = [p.get(x - 1, y), p.get(x + 1, y), p.get(x, y - 1), p.get(x, y + 1)]
-                    if all(c is not None for c in nb):
-                        p.put(x, y, PANTS[0])
-    warm = set(HAIR + PANTS + BATIK + SHOE)
-    for y in range(p.h):
-        xs = [x for x in range(p.w) if p.get(x, y) is not None]
-        if len(xs) > 2 and p.get(xs[0] + 1, y) in warm:
-            p.put(xs[0] + 1, y, RIM)
-    if smears:
-        band, lead = smears
-        for y in range(p.h):
-            for x in range(p.w):
-                if band[y, x] and p.get(x, y) in (None, OUTLINE):
-                    p.put(x, y, SMEAR[1] if lead[y, x] else SMEAR[0])
-    return p
-
-
-RUN = [
-    dict(bob=0, legs=(-52, 46), back_arm=40, arm=30, sword=52),
-    dict(bob=-1, legs=(-26, 30), back_arm=20, arm=36, sword=50),
-    dict(bob=-1, legs=(8, -6), back_arm=-8, arm=42, sword=48),
-    dict(bob=0, legs=(46, -52), back_arm=-40, arm=46, sword=46),
-    dict(bob=-1, legs=(30, -26), back_arm=-20, arm=42, sword=48),
-    dict(bob=-1, legs=(-6, 8), back_arm=8, arm=36, sword=50),
-]
-SLASH = [
-    dict(bob=0, legs=(-30, 26), back_arm=30, arm=200, sword=-30, lean=0.5),
-    dict(bob=1, legs=(-40, 38), back_arm=40, arm=110, sword=92, lean=3, smear=(27, 16, 15, -95, 40, 4.2)),
-    dict(bob=1, legs=(-40, 38), back_arm=40, arm=70, sword=140, lean=3, smear=(27, 16, 15, -10, 75, 2.2)),
-    dict(bob=0, legs=(-20, 20), back_arm=20, arm=30, sword=170, lean=2),
-]
 
 
 def penguin(f):
@@ -384,17 +251,6 @@ def meramu_card(f):
     return px.outline(p, OUTLINE, outside=False)
 
 
-def sky(W, H):
-    bands = ["#1a1d3d", "#222650", "#2d2d5e", "#3e3570", "#57407c", "#7a4c84", "#a65e83", "#cf7b7c", "#ea9f80"]
-    p = px.Pix(W, H)
-    edges = [0, 9, 16, 22, 27, 31, 35, 39, 43, 60]
-    for i in range(len(edges) - 1):
-        for y in range(edges[i], edges[i + 1]):
-            for x in range(W):
-                p.put(x, y, bands[min(i, len(bands) - 1)])
-    return p
-
-
 def far_layer(W, H):
     p = px.Pix(W, H)
     c0, c1, c2 = "#241d45", "#463a74", "#54447e"
@@ -474,58 +330,8 @@ def ground(W, H):
     return p
 
 
-def runs(p):
-    out = {}
-    for y in range(p.h):
-        x = 0
-        while x < p.w:
-            c = p.get(x, y)
-            if c is None:
-                x += 1
-                continue
-            x1 = x
-            while x1 + 1 < p.w and p.get(x1 + 1, y) == c:
-                x1 += 1
-            out.setdefault(c, []).append([x, y, x1 - x + 1])
-            x = x1 + 1
-    return out
-
-
-def export(name, frames, data):
-    data[name] = dict(w=frames[0].w, h=frames[0].h, frames=[runs(f) for f in frames])
-
-
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    run = [hero(p) for p in RUN]
-    slash = [hero(p) for p in SLASH]
-    peng = [penguin(i) for i in range(4)]
-    dc = [blob_dc(0), blob_dc(1)]
-    dch = [blob_dc(0, "l"), blob_dc(0, "r")]
-    mon = [sheet_monster(0), sheet_monster(1)]
-    fl = [flag(0), flag(1)]
-    card = [meramu_card(0), meramu_card(1)]
-    sprites = dict(run=run, slash=slash, penguin=peng, dc=dc, dchalf=dch, heart=[heart()], monster=mon, alora=[alora_mark()], flag=fl, card=card, sparkle=[sparkle(0), sparkle(1)], dcflash=[flash(dc[0])], monflash=[flash(mon[0])])
-    px.sheet([(f"{k}{i}", f) for k, v in sprites.items() for i, f in enumerate(v)], os.path.join(OUT, "sheet.png"), scale=6, cols=8)
-    px.gif(run, os.path.join(OUT, "run.gif"), ms=100, scale=6)
-    W = 220
-    layers = dict(sky=[sky(W, 60)], far=[far_layer(440, 60)], mid=[mid_layer(330, 60)], ground=[ground(16, 60)])
-    data = {}
-    for k, v in {**sprites, **layers}.items():
-        export(k, v, data)
-    data["font"] = px.FONT3x5
-    with open(os.path.join(ROOT, "assets", "game.json"), "w") as fh:
-        json.dump(data, fh, separators=(",", ":"))
-    scene = px.parallax([layers["sky"][0], layers["far"][0], layers["mid"][0]], W, 60, 0, [0, 0, 0])
-    gr = px.Pix(W, 60)
-    for x in range(0, W, 16):
-        gr.paste(layers["ground"][0], x, 0)
-    scene = px.over(scene, gr)
-    scene.paste(peng[0], 10, 35)
-    scene.paste(run[0], 24, 17)
-    scene.paste(dc[0], 110, 35)
-    scene.paste(fl[0], 140, 25)
-    scene.paste(mon[0], 170, 27)
-    scene.paste(card[0], 196, 30)
-    scene.save(os.path.join(OUT, "scene.png"), 4)
+    items = [("penguin", penguin(0)), ("dc", blob_dc(0)), ("monster", sheet_monster(0)), ("flag", flag(0)), ("card", meramu_card(0)), ("heart", heart()), ("alora", alora_mark()), ("sparkle", sparkle(0))]
+    px.sheet(items, os.path.join(OUT, "sheet.png"), scale=6, cols=8)
     print("ok")
