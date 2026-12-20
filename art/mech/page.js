@@ -104,10 +104,28 @@
     }
     update(dt) {
       this.flash -= dt;
-      if (this.kneel) { this.vx *= Math.exp(-dt * 8); this.ctx(() => Mech.prototype.update.call(this, dt, NOINPUT)); this.fade = Math.min(1, this.fade + (S.bt > this.kneel + 1.4 ? dt / 1.6 : 0));
+      if (this.kneel) {
+        this.vx *= Math.exp(-dt * 8);
+        this.ctx(() => Mech.prototype.update.call(this, dt, NOINPUT));
         const k = S.bt - this.kneel;
-        if (k > 0.5 && this.fade < 1 && Math.random() < dt * (12 + 40 * this.fade)) { const q = FX.P(this.cx + rand(-9, 9), this.bottom - rand(0, 30), rand(-8, 8), rand(-90, -40), rand(0.6, 1.1), 'streak', choose(['#ffffff', '#d8ecff', '#ff8a96']), 1, -30); if (q) q.add = true; }
-        return; }
+        if (k < 1.3 && Math.random() < dt * 40) { let h; this.ctx(() => { h = this.hand('left'); }); const q = FX.P(h[0], h[1], rand(-40, 40), rand(-110, -20), rand(0.2, 0.45), 'streak', choose(['#ff5a6e', '#ffc2ca', '#ffd27a']), 1, 300); if (q) q.add = true; }
+        if (k >= 1.1 && !this.fallP) { this.fallP = 1; pose(this, 'right', 0.45, KF(() => [[0, STAG], [1, KNEEL]]), true); }
+        if (k >= 1.55 && this.fallP === 1) { this.fallP = 2; this.fallT = S.bt; pose(this, 'right', 999, KF(() => [[0, KNEEL], [1, KNEEL]]), true); }
+        if (this.fallT !== undefined) {
+          const u = (S.bt - this.fallT) / 0.5;
+          this.fallA = u < 1 ? 1.5 * u * u : 1.5 - 0.12 * Math.sin(clamp((u - 1) / 0.4, 0, 1) * Math.PI);
+          if (u >= 1 && !this.thud) {
+            this.thud = S.bt;
+            const x = this.cx + this.face * 22;
+            FX.debris(x, GY - 2, ['#2c3446', '#6f7d98', '#a8243c'], 12); FX.smoke(x, GY - 3, 2, 4, '#6a5c78', -18); FX.debris(x + this.face * 12, GY - 2, ['#4a4258', '#6a5c78'], 6);
+            FX.spark(x, GY - 3, 14, '#ffd27a', 220); FX.ring(x, GY - 2, 26, '#ffffff', 0.3);
+            S.log.push({ t: S.bt, ev: 'thud', x: Math.round(x) });
+          }
+        }
+        if (this.thud && S.bt > this.thud + 1.1) this.fade = Math.min(1, this.fade + dt / 1.4);
+        if (this.thud && S.bt > this.thud + 0.9 && this.fade < 1 && Math.random() < dt * (14 + 40 * this.fade)) { const q = FX.P(this.cx + this.face * rand(0, 34), GY - rand(0, 14), rand(-8, 8), rand(-90, -40), rand(0.6, 1.1), 'streak', choose(['#ffffff', '#d8ecff', '#ff8a96']), 1, -30); if (q) q.add = true; }
+        return;
+      }
       this.ctx(() => Mech.prototype.update.call(this, dt, this.I), true);
       this.I.pressed = {};
     }
@@ -147,8 +165,9 @@
     draw(g, cx, cy) {
       if (this.fade >= 1) return;
       const lo = G.loadout; G.loadout = this.lo;
-      g.globalAlpha = 1 - this.fade;
-      try { Mech.prototype.draw.call(this, g, cx, cy); } finally { G.loadout = lo; g.globalAlpha = 1; }
+      g.save(); g.globalAlpha = 1 - this.fade;
+      if (this.fallA) { const x = this.cx + this.face * 8 - cx, y = this.bottom - cy; g.translate(x, y); g.rotate(this.face * this.fallA); g.translate(-x, -y); }
+      try { Mech.prototype.draw.call(this, g, cx, cy); } finally { G.loadout = lo; g.restore(); }
     }
     hitCircle(x, y, r) { if (this.kneel) return 0; const nx = clamp(x, this.x - 1, this.x + this.w + 1), ny = clamp(y, this.y - 2, this.y + this.h); return Math.hypot(x - nx, y - ny) < r ? 1 : 0; }
     blocks() { return false; }
@@ -166,12 +185,84 @@
     die() {}
   }
 
+  const R0 = (P) => Object.assign({ h: 1.3, o: 1.4, he: 0, oe: 0, lean: 0, dy: 0, dx: 0, sy: 1, fk: 1.4, fl: 0.85, bk: 1.65, bl: 0.82, gh: 0 }, P);
+  const STAG = R0({ h: 0.9, o: 2.2, he: -1, oe: -2, lean: -0.3, dy: 2, sy: 1.04, fk: 0.8, fl: 0.95, bk: 2.2, bl: 0.9 });
+  const KNEEL = R0({ h: 1.05, o: 1.75, oe: -2, lean: 0.32, dy: 8, sy: 0.94, fk: 0.7, fl: 0.6, bk: 2.35, bl: 0.5 });
+
+  function cutLine(x, y, dir) {
+    return Bending.add({
+      t: 0,
+      update(dt) { this.t += dt; if (this.t > 0.6) this.remove = true; },
+      draw(g, cx, cy) {
+        const a = clamp(1 - this.t / 0.6, 0, 1), X = x - cx, Y = y - cy, L = 150 + this.t * 360;
+        g.save(); g.globalCompositeOperation = 'lighter'; g.translate(X, Y); g.rotate(dir > 0 ? -0.22 : 0.22); g.scale(dir, 1);
+        g.globalAlpha = 0.55 * a; g.fillStyle = '#ffb54c'; g.beginPath(); g.moveTo(-L, 0); g.lineTo(0, -5 * a); g.lineTo(L * 0.8, 0); g.lineTo(0, 5 * a); g.closePath(); g.fill();
+        g.globalAlpha = a; g.fillStyle = '#fff4d6'; g.beginPath(); g.moveTo(-L * 0.9, 0); g.lineTo(0, -1.4); g.lineTo(L * 0.75, 0); g.lineTo(0, 1.4); g.closePath(); g.fill();
+        g.restore();
+      },
+    });
+  }
+  function flyArm(x, y, vx, vy) {
+    const dir = sign(vx) || 1;
+    return Bending.add({
+      x, y, vx, vy, a: dir > 0 ? -0.5 : Math.PI + 0.5, va: dir * 15, bounce: 0, hot: 1, rest: false,
+      update(dt) {
+        this.hot = Math.max(0.1, this.hot - dt * 0.5);
+        const ex = this.x - Math.cos(this.a) * 12, ey = this.y - Math.sin(this.a) * 12;
+        if (this.rest) { if (Math.random() < 0.06) FX.spark(ex, ey, 1, '#ff8a96', 50); return; }
+        if (Math.random() < 0.6) { const q = FX.P(ex, ey, rand(-40, 40) - this.vx * 0.2, rand(-60, 10), rand(0.2, 0.45), 'streak', choose(['#ff5a6e', '#ffc2ca', '#ffd27a']), 1, 380); if (q) q.add = true; }
+        const py = this.y;
+        this.vy += 900 * dt; this.x += this.vx * dt; this.y += this.vy * dt;
+        if (this.bounce) { const base = Math.round((this.a - 0) / Math.PI) * Math.PI; this.a += (base - this.a) * Math.min(1, dt * 9); } else this.a += this.va * dt;
+        if (this.y + 2 > GY && py + 2 <= GY + 1 && this.vy > 0) {
+          this.y = GY - 2; this.vy *= -0.38; this.vx *= 0.55; this.bounce++;
+          FX.spark(this.x, GY - 1, 6, '#ffd27a', 160); FX.debris(this.x, GY - 2, ['#2c3446', '#6f7d98'], 3);
+          S.log.push({ t: S.bt, ev: 'armland', n: this.bounce });
+          if (Math.abs(this.vy) < 60) { this.vy = 0; this.vx = 0; this.rest = true; }
+        }
+      },
+      draw(g, cx, cy) {
+        const fa = S.foe ? S.foe.fade : 0;
+        if (fa >= 1) { this.remove = true; return; }
+        g.save(); g.globalAlpha = 1 - fa; g.translate(this.x - cx, this.y - cy); g.rotate(this.a);
+        g.fillStyle = '#10131c'; g.fillRect(-15, -2.6, 14, 5.2);
+        g.fillStyle = '#2c3446'; g.fillRect(-14.5, -2.1, 13, 4.2);
+        g.fillStyle = '#6f7d98'; g.fillRect(-14.5, -2.1, 13, 1.2);
+        g.fillStyle = '#2c3446'; g.fillRect(-1.5, -3, 3.5, 6);
+        g.fillStyle = '#bccbe6'; g.fillRect(2, -3.6, 1.2, 7.2);
+        g.fillStyle = '#e9f1ff'; g.fillRect(3.2, -0.9, 24, 1.8);
+        g.fillStyle = '#ff8a96'; g.fillRect(3.2, 0.5, 23, 0.6);
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = this.hot * (1 - fa);
+        g.fillStyle = '#ff5a6e'; g.fillRect(-15.5, -2.6, 1.6, 5.2);
+        g.globalAlpha = (0.25 + this.hot * 0.5) * (1 - fa); g.drawImage(Art.glow(4, '#ff5a6e'), -19, -4);
+        g.restore();
+      },
+    });
+  }
+  function sever() {
+    const p = G.player, f = S.foe;
+    let h;
+    f.ctx(() => { h = f.hand('left'); });
+    const [hx, hy] = h, dir = p.face;
+    f.lo.left = { kind: 'stump', gem: null }; f.sw = null; if (f.kick) f.kick.left = 0;
+    f.kneel = S.bt; f.hp = 0; f.hurtT = 0; f.vx = 0; f.I.held = {};
+    pose(f, 'right', 999, KF(() => [[0, STAG], [1, STAG]]), true);
+    flyArm(hx, hy, dir * 55, -300);
+    cutLine(hx, hy, dir);
+    FX.debris(hx, hy, ['#2c3446', '#6f7d98', '#ff5a6e'], 12);
+    FX.spark(hx, hy, 22, '#ffd27a', 340); FX.spark(hx, hy, 12, '#ff5a6e', 240); FX.glowDot(hx, hy, '#ffffff', 28, 0.2);
+    for (let i = 0; i < 16; i++) { const q = FX.P(hx, hy, -dir * rand(40, 200), rand(-220, -40), rand(0.4, 0.8), 'drop', choose(['#ff5a6e', '#ffc2ca', '#a8243c']), Math.random() < 0.3 ? 2 : 1, 700); if (q) q.add = false; }
+    G.freeze = Math.max(G.freeze, 0.45);
+    S.log.push({ t: S.bt, ev: 'sever', x: Math.round(hx), y: Math.round(hy - GY) });
+  }
+
   EDEF.dcblob = { hp: 2.5, w: 16, h: 13, speed: 0, mass: 0.9, kd: true, drag: 1.1, vw: 8 };
   class AppMob extends Enemy {
-    constructor(name, cx, bottom, img) {
+    constructor(name, cx, bottom, img, waddle) {
       super('dcblob', cx, bottom);
-      this.name = name; this.img = img; this.face = -1; this.hopT = 0.5; this.sqk = 0;
+      this.name = name; this.img = img; this.face = -1; this.hopT = 0.5; this.sqk = 0; this.waddle = !!waddle; this.wt = 0;
     }
+    hurt(dmg, o) { S.log.push({ t: S.bt, ev: 'mobhit', name: this.name }); return super.hurt(dmg, o); }
     update(dt) {
       this.flash -= dt;
       this.springs(dt);
@@ -180,13 +271,14 @@
       const was = this.onGround;
       this.physics(dt);
       if (this.onGround && !was) this.sqV -= 3;
+      if (this.waddle) { this.wt += dt; if (this.onGround) this.vx = -22; return; }
       this.hopT -= dt;
       if (this.onGround && this.hopT <= 0) { this.vy = -150; this.sqV += 2.5; this.hopT = 0.75; }
     }
     draw(g, cx, cy) {
-      const I = this.img, w = I.width / 2, h = I.height / 2, x = this.cx - cx, y = this.bottom - cy + 1;
-      const sq = this.sq || 0, ang = (this.lean || 0) * 0.8 + (this.tumb ? this.rot || 0 : 0);
-      g.save(); g.translate(x, y); g.rotate(ang); g.scale(this.face < 0 ? 1 : -1, 1); g.scale(1 + sq * 0.6, 1 - sq);
+      const I = this.img, k = this.waddle ? 0.72 : 0.5, w = I.width * k, h = I.height * k, x = this.cx - cx, y = this.bottom - cy + 1;
+      const sq = this.sq || 0, ang = (this.lean || 0) * 0.8 + (this.tumb ? this.rot || 0 : 0) + (this.waddle && !this.knocked ? Math.sin(this.wt * 11) * 0.14 : 0);
+      g.save(); g.translate(x, y - (this.waddle && !this.knocked ? Math.abs(Math.sin(this.wt * 11)) * 1.2 : 0)); g.rotate(ang); g.scale(this.face < 0 ? 1 : -1, 1); g.scale(1 + sq * 0.6, 1 - sq);
       g.imageSmoothingEnabled = false;
       g.drawImage(I, -w / 2, -h, w, h);
       if (this.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9; g.drawImage(I, -w / 2, -h, w, h); g.drawImage(I, -w / 2, -h, w, h); }
@@ -196,8 +288,8 @@
       if (this.remove) return;
       this.remove = true;
       FX.explosion(this.cx, this.cy, 7);
-      FX.debris(this.cx, this.cy, ['#ff8fb1', '#ffd3e0', '#c2416e'], 5);
-      FX.smoke(this.cx, this.cy - 2, 2, 3.5, '#5a2a40', -24);
+      FX.debris(this.cx, this.cy, this.waddle ? ['#2e3f7e', '#fffaf0', '#f29a4a'] : ['#ff8fb1', '#ffd3e0', '#c2416e'], this.waddle ? 8 : 5);
+      FX.smoke(this.cx, this.cy - 2, 2, 3.5, this.waddle ? '#1a2040' : '#5a2a40', -24);
       S.log.push({ t: S.bt, ev: 'mobdie', name: this.name, x: Math.round(this.cx), y: Math.round(this.cy) });
     }
   }
@@ -242,7 +334,7 @@
   const ACT = {
     key(e) { for (const d of e.down || []) kd(d); for (const u of e.up || []) ku(u); },
     swing(e) { G.swingIdx = e.i; kd('K'); S.relK = S.bt + 0.06; S.log.push({ t: S.bt, ev: 'swing', i: e.i }); },
-    mob(e) { const p = G.player, m = new AppMob(e.name, p.cx + e.dx, GY, S.imgs[e.img]); if (e.hp) { m.hp = e.hp; m.maxHp = e.hp; } G.enemies.push(m); S.mobs[e.name] = m; },
+    mob(e) { const p = G.player, m = new AppMob(e.name, p.cx + e.dx, GY, S.imgs[e.img], e.img === 'pg'); if (e.hp) { m.hp = e.hp; m.maxHp = e.hp; } G.enemies.push(m); S.mobs[e.name] = m; },
     pick(e) { const p = G.player; S.picks.push({ name: e.name, x: Math.round(p.cx + e.dx), y: e.y, got: null }); },
     foe(e) { const p = G.player, f = new Rival(p.cx + e.dx, GY - e.h); f.face = -1; f.lastFace = -1; f.vy = 60; G.enemies.push(f); S.foe = f; S.log.push({ t: S.bt, ev: 'foe' }); },
     fkey(e) { const I = S.foe.I; for (const d of e.down || []) I.held[d] = true; for (const u of e.up || []) delete I.held[u]; for (const q of e.press || []) I.pressed[q] = true; },
@@ -257,11 +349,17 @@
       hurtMech(f, p.cx, 0.6); f.hurtT = 0; p.vx = -150; p.vy = -60;
       S.log.push({ t: S.bt, ev: 'clash', x: Math.round(x) });
     },
-    kneel(e) {
-      const f = S.foe; f.kneel = S.bt; f.hp = 0; f.hurtT = 0;
-      const R = (P) => Object.assign({ h: 1.3, o: 1.4, he: 0, oe: 0, lean: 0, dy: 0, dx: 0, sy: 1, fk: 1.4, fl: 0.85, bk: 1.65, bl: 0.82, gh: 0 }, P);
-      pose(f, 'right', 999, KF(() => [[0, R({ h: 0.9, o: 2.2, he: -1, oe: -2, lean: -0.3, dy: 2, sy: 1.04, fk: 0.8, fl: 0.95, bk: 2.2, bl: 0.9 })], [0.25, R({ h: 1.2, o: 1.6, lean: 0.45, dy: 5, sy: 0.92, fk: 0.85, fl: 0.7, bk: 2.2, bl: 0.6 })], [0.5, R({ h: 1.05, o: 1.75, oe: -2, lean: 0.32, dy: 8, sy: 0.94, fk: 0.7, fl: 0.6, bk: 2.35, bl: 0.5 })], [1, R({ h: 1.05, o: 1.75, oe: -2, lean: 0.32, dy: 8, sy: 0.94, fk: 0.7, fl: 0.6, bk: 2.35, bl: 0.5 })]]), true);
-      S.log.push({ t: S.bt, ev: 'kneel' });
+    charge(e) {
+      const p = G.player; S.charge = S.bt + e.dur;
+      const [hx, hy] = p.hand('left'); FX.ring(hx, hy, 16, '#ffdf9a', 0.3); FX.glowDot(hx, hy, '#ffffff', 14, 0.2);
+      S.log.push({ t: S.bt, ev: 'charge' });
+    },
+    pass(e) {
+      const p = G.player; p.face = 1; p.lastFace = 1;
+      const [hx, hy] = p.hand('left'); FX.glowDot(hx, hy, '#ffffff', 22, 0.16);
+      G.swingIdx = 8; kd('K'); S.relK = S.bt + 0.06;
+      S.pass = { end: S.bt + e.dur, v: e.v, gt: 0, n: 0, cut: false };
+      S.log.push({ t: S.bt, ev: 'swing', i: 8, fin: true }); S.log.push({ t: S.bt, ev: 'pass' });
     },
     face(e) { const p = G.player; p.face = e.v; p.lastFace = e.v; },
   };
@@ -297,8 +395,20 @@
           if (m && Math.abs(m.cx - p.cx) < e.d) { pend.splice(i, 1); fire(e); }
         }
         if (S.relK !== undefined && bt >= S.relK) { ku('K'); S.relK = undefined; }
-        step(slowAt(bt) / fps / 2);
-        const p = G.player; p.inv = 0; p.hp = 100;
+        const p = G.player, dts = slowAt(bt) / fps / 2, P = S.pass, fx0 = p.cx;
+        if (P && bt <= P.end && !(G.freeze > 0)) p.vx = p.face * P.v;
+        step(dts);
+        p.inv = 0; p.hp = 100;
+        if (S.charge !== undefined && bt < S.charge && Math.random() < 0.6) {
+          const [hx, hy] = p.hand('left'); FX.glowDot(hx + rand(-3, 3), hy + rand(-3, 3), '#ffe6a8', 5, 0.12);
+          if (Math.random() < 0.35) { const a = rand(0, 6.28), r = rand(18, 30), q = FX.P(hx + Math.cos(a) * r, hy + Math.sin(a) * r, -Math.cos(a) * r / 0.22, -Math.sin(a) * r / 0.22, 0.22, 'streak', choose(['#ffdf9a', '#ffffff']), 1, 0); if (q) q.add = true; }
+        }
+        if (P && bt <= P.end + 0.15 && !(G.freeze > 0)) {
+          P.gt -= dts;
+          if (P.gt <= 0) { P.gt = 0.02; p.compose(); FX.ghost(p.buf.c, p.cx - Mech.BX, p.bottom - Mech.BY, p.face < 0, (P.n = P.n + 1) % 2 ? '#ffb54c' : '#ffdf9a', true, p.openFl()); }
+          const f = S.foe;
+          if (!P.cut && f && (fx0 - f.cx) * (p.cx - f.cx) <= 0) { P.cut = true; sever(); }
+        }
         for (const q of S.picks) if (q.got === null && Math.abs(p.cx - q.x) < 12 && p.bottom - 34 < GY + q.y + 6 && p.bottom > GY + q.y - 4) { q.got = bt; S.log.push({ t: bt, ev: 'pick', name: q.name }); }
         bt += 1 / fps / 2;
       }
