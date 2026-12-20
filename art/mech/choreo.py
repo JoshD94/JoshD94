@@ -67,7 +67,7 @@ TX += [
     ["cornell", "CORNELL CS", "#ffb4a8", 0.95],
     ["meramu", "MERAMU", "#bcd4ff", 1.25],
     ["research", "RESEARCH AWARD", "#b8f0c8", 0.95],
-    ["hackathon", "HACKATHON 1ST", "#ffe08a", 0.95],
+    ["hackathon", "HACKATHONER", "#ffe08a", 0.95],
     ["iai", "IAI-NUKI", "#ffc45c", 1.5],
     ["warning", "WARNING", "#ff5a6a", 1.5],
     ["boss", "BOSS  ALORA", "#ffffff", 0.95],
