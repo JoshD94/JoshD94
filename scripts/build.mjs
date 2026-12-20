@@ -77,7 +77,7 @@ function render(theme, s, assets) {
     const top = slots[k] - PEEK;
     const lift = top - RISE_TOP;
     const card = `<g class="card c${k}"><image href="data:image/webp;base64,${assets.cards[name]}" x="${CX}" y="${top}" width="${CW}" height="${CH}" clip-path="url(#cardclip${k})" preserveAspectRatio="none"/></g>`;
-    const pocket = `<g><rect x="${LX}" y="${slots[k]}" width="${LW}" height="${LY + LH - slots[k]}" fill="url(#leather)"/><rect x="${LX}" y="${slots[k]}" width="${LW}" height="${LY + LH - slots[k]}" fill="url(#pocketshade)"/><line x1="${LX}" y1="${slots[k] + 0.5}" x2="${LX + LW}" y2="${slots[k] + 0.5}" stroke="rgba(255,255,255,0.13)"/><line x1="${LX + 10}" y1="${slots[k] + 6}" x2="${LX + LW - 10}" y2="${slots[k] + 6}" stroke="#4a4744" stroke-width="1" stroke-dasharray="3.5 3"/></g>`;
+    const pocket = `<g clip-path="url(#leafclip)"><rect x="${LX}" y="${slots[k]}" width="${LW}" height="${LY + LH - slots[k]}" fill="url(#leather)"/><rect x="${LX}" y="${slots[k]}" width="${LW}" height="${LY + LH - slots[k]}" fill="url(#pocketshade)"/><line x1="${LX}" y1="${slots[k] + 0.5}" x2="${LX + LW}" y2="${slots[k] + 0.5}" stroke="rgba(255,255,255,0.13)"/><line x1="${LX + 10}" y1="${slots[k] + 6}" x2="${LX + LW - 10}" y2="${slots[k] + 6}" stroke="#4a4744" stroke-width="1" stroke-dasharray="3.5 3"/></g>`;
     const kf = `@keyframes lift${k}{0%,${pct(k * 4, CYCLE)}{transform:translateY(0) rotate(0)}${pct(k * 4 + 0.8, CYCLE)},${pct(k * 4 + 3, CYCLE)}{transform:translateY(-${lift}px) rotate(-2.5deg)}${pct(k * 4 + 3.8, CYCLE)},100%{transform:translateY(0) rotate(0)}}.c${k}{animation:lift${k} ${CYCLE}s cubic-bezier(0.2,0.8,0.2,1) 1s infinite}`;
     const clip = `<clipPath id="cardclip${k}"><rect x="${CX}" y="${top}" width="${CW}" height="${CH}" rx="10"/></clipPath>`;
     return { svg: card + pocket, kf, clip };
@@ -133,6 +133,7 @@ ${cardsSvg.map((c) => c.kf).join('\n')}
 <filter id="lift" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/></filter>
 <filter id="leafshadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="${theme === 'dark' ? 0.6 : 0.22}"/></filter>
 <clipPath id="above"><rect x="0" y="0" width="${W}" height="${LY + LH}"/></clipPath>
+<clipPath id="pockets"><rect x="0" y="${S0}" width="${W}" height="${H - S0}"/></clipPath>
 <clipPath id="leafclip"><rect x="${LX}" y="${LY}" width="${LW}" height="${LH}" rx="14"/></clipPath>
 ${cardsSvg.map((c) => c.clip).join('')}
 </defs>
@@ -144,6 +145,7 @@ ${cardsSvg.map((c) => c.clip).join('')}
 </g>
 <rect x="${LX + 6}" y="${LY + 6}" width="${LW - 12}" height="${LH - 12}" rx="10" fill="none" stroke="#4a4744" stroke-dasharray="3.5 3"/>
 <g clip-path="url(#above)">${cardsSvg.map((c) => c.svg).join('\n')}</g>
+<g clip-path="url(#pockets)"><rect x="${LX + 6}" y="${LY + 6}" width="${LW - 12}" height="${LH - 12}" rx="10" fill="none" stroke="#4a4744" stroke-dasharray="3.5 3"/></g>
 <text x="${LX + LW - 18}" y="${LY + LH - 18}" text-anchor="end" class="deb" fill="#0c0c0c" stroke="rgba(255,255,255,0.14)" stroke-width="0.7" paint-order="stroke">Joshua</text>
 <rect x="${LX}" y="${LY}" width="${LW}" height="${LH}" rx="14" fill="none" stroke="rgba(255,255,255,0.08)"/>
 <g transform="translate(0 24)">
