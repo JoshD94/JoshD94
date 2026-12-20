@@ -7,8 +7,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const GAME = process.env.UNDERTOW || path.join(process.env.HOME, 'Documents/projects/run-and-gun');
 const { chromium } = createRequire(path.join(GAME, 'package.json'))('playwright');
 const OUT = path.join(HERE, 'raw');
-const T = 20, FPS = 24;
-const script = JSON.parse(fs.readFileSync(path.join(HERE, 'choreo.json'), 'utf8'));
+const { T, fps, slow, events, texts } = JSON.parse(fs.readFileSync(path.join(HERE, 'choreo.json'), 'utf8'));
+const imgs = {};
+for (const f of fs.readdirSync(path.join(HERE, 'sprites'))) imgs[path.basename(f, '.png')] = 'data:image/png;base64,' + fs.readFileSync(path.join(HERE, 'sprites', f)).toString('base64');
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
@@ -20,13 +21,17 @@ await page.waitForFunction(() => window.__game && window.__game.g && window.__ga
 await page.waitForTimeout(400);
 await page.addScriptTag({ path: path.join(GAME, 'tests/edge-page.js') });
 await page.addScriptTag({ path: path.join(HERE, 'page.js') });
-const frames = await page.evaluate(([s, T, fps]) => window.__banner(s, T, fps), [script, T, FPS]);
-const meta = frames.map((f, i) => {
+await page.evaluate((imgs) => Promise.all(Object.values(imgs).map((s) => new Promise((r) => { const i = new Image(); i.onload = r; i.src = s; }))), imgs);
+const res = await page.evaluate(([e, T, fps, slow, imgs]) => window.__banner(e, T, fps, slow, imgs), [events, T, fps, slow, imgs]);
+const tx = await page.evaluate((l) => window.__texts(l), texts);
+fs.mkdirSync(path.join(OUT, 'text'), { recursive: true });
+for (const [k, v] of Object.entries(tx)) fs.writeFileSync(path.join(OUT, 'text', k + '.png'), Buffer.from(v.split(',')[1], 'base64'));
+const meta = res.frames.map((f, i) => {
   fs.writeFileSync(path.join(OUT, `f${String(i).padStart(4, '0')}.png`), Buffer.from(f.png.split(',')[1], 'base64'));
   const { png, ...m } = f;
   return m;
 });
-fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify(meta));
-console.log('frames', frames.length, 'page errors', errs.length, errs.slice(0, 3).join(' | '));
+fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify({ frames: meta, log: res.log, picks: res.picks }));
+console.log('frames', meta.length, 'page errors', errs.length, errs.slice(0, 3).join(' | '));
 await browser.close();
 if (errs.length) process.exitCode = 1;

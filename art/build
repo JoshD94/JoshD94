@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+RUN=~/.config/agent-setup/skills/pixel-art/tools/run
+$RUN sprites.py
+python3 mech/choreo.py
+node mech/capture.mjs
+$RUN mech/pack.py mech/raw mech/frames.json
+$RUN game.py
